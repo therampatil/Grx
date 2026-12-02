@@ -1,0 +1,29 @@
+[
+  {
+    "file": "street_001.jpg",
+    "node_id": "m_street_001",
+    "display_name": "Main St — Crosswalk",
+    "lat": 37.774900,
+    "lon": -122.419400,
+    "altitude_m": 12.0,
+    "heading_deg": 0.0
+  },
+  {
+    "file": "street_002.jpg",
+    "node_id": "m_street_002",
+    "display_name": "Main St — Corner Cafe",
+    "lat": 37.774927,
+    "lon": -122.419395,
+    "altitude_m": 12.1,
+    "heading_deg": 12.5
+  },
+  {
+    "file": "street_003.jpg",
+    "node_id": "m_street_003",
+    "display_name": "Main St — Oak Trees",
+    "lat": 37.774954,
+    "lon": -122.419390,
+    "altitude_m": 12.0,
+    "heading_deg": 8.0
+  }
+]

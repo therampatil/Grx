@@ -1,28 +1,244 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=61 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Texture2D" path="res://assets/textures/test_panorama.png" id="2_pano"]
+[ext_resource type="Texture2D" path="res://assets/textures/street_p1.png" id="2_street_p1"]
 [ext_resource type="Shader" path="res://shaders/pixel_art_quantize.gdshader" id="3_shader"]
 [ext_resource type="Texture2D" path="res://assets/sprites/character_idle.png" id="4_char_tex"]
-[ext_resource type="Script" path="res://scripts/character_idle.gd" id="5_char_script"]
-
-[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_1"]
-panorama = ExtResource("2_pano")
-
-[sub_resource type="Sky" id="Sky_1"]
-sky_material = SubResource("PanoramaSkyMaterial_1")
+[ext_resource type="Script" path="res://scripts/character.gd" id="5_char_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/character_walk.png" id="6_char_walk"]
+[ext_resource type="Texture2D" path="res://assets/textures/street_p2.png" id="7_street_p2"]
+[ext_resource type="Shader" path="res://shaders/transition_overlay.gdshader" id="8_trans_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/street_p1_depth.png" id="9_depth_p1"]
+[ext_resource type="Texture2D" path="res://assets/textures/street_p2_depth.png" id="10_depth_p2"]
+[ext_resource type="Texture2D" path="res://assets/textures/street_p3_depth.png" id="11_depth_p3"]
+[ext_resource type="Script" path="res://scripts/panorama_node.gd" id="12_pano_node"]
+[ext_resource type="Texture2D" path="res://assets/textures/street_p3.png" id="13_street_p3"]
+[ext_resource type="Texture2D" path="res://assets/textures/street_p4.png" id="14_street_p4"]
+[ext_resource type="Shader" path="res://shaders/panorama_sphere.gdshader" id="15_sphere_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/street_p4_depth.png" id="16_depth_p4"]
+[ext_resource type="Script" path="res://scripts/photo_target.gd" id="17_photo_target"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_cat.png" id="18_target_cat"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_umbrella.png" id="19_target_umbrella"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_mural_wall.png" id="20_target_mural"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shutter_button.png" id="21_shutter_btn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sparkle_burst.png" id="22_sparkle_burst"]
+[ext_resource type="AudioStream" path="res://assets/audio/shutter_click.wav" id="23_sfx_shutter"]
+[ext_resource type="AudioStream" path="res://assets/audio/capture_chime.wav" id="24_sfx_capture"]
+[ext_resource type="AudioStream" path="res://assets/audio/completion_jingle.wav" id="25_sfx_complete"]
+[ext_resource type="AudioStream" path="res://assets/audio/lockon_chirp.wav" id="26_sfx_lockon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_hydrant.png" id="27_target_hydrant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_cat_black.png" id="28_target_cat_black"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_umbrella_blue.png" id="29_target_umb_blue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_mailbox.png" id="30_target_mailbox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_mural_sunset.png" id="31_target_mural_sunset"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_cat_tuxedo.png" id="32_target_cat_tuxedo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_sign_post.png" id="33_target_sign_post"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_umbrella_green.png" id="34_target_umb_green"]
+[ext_resource type="Texture2D" path="res://assets/sprites/target_mural_cyber.png" id="35_target_mural_cyber"]
+[ext_resource type="AudioStream" path="res://assets/audio/corridor_complete_jingle.wav" id="36_sfx_corridor_complete"]
 
 [sub_resource type="Environment" id="Environment_1"]
-background_mode = 2
-sky = SubResource("Sky_1")
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
 shader = ExtResource("3_shader")
 shader_parameter/palette_levels = 5
 shader_parameter/dither_strength = 0.45
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_transition"]
+shader = ExtResource("8_trans_shader")
+shader_parameter/mode = 0
+shader_parameter/flash_color = Color(0, 0, 0, 1)
+shader_parameter/virtual_resolution = Vector2(320, 180)
+
+[sub_resource type="SphereMesh" id="SphereMesh_unit"]
+radius = 1.0
+height = 2.0
+radial_segments = 64
+rings = 32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_near"]
+shader = ExtResource("15_sphere_shader")
+shader_parameter/panorama_tex = ExtResource("2_street_p1")
+shader_parameter/depth_map = ExtResource("9_depth_p1")
+shader_parameter/use_depth = true
+shader_parameter/depth_min = 0.0
+shader_parameter/depth_max = 0.32
+shader_parameter/inclusive_max = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mid"]
+shader = ExtResource("15_sphere_shader")
+shader_parameter/panorama_tex = ExtResource("2_street_p1")
+shader_parameter/depth_map = ExtResource("9_depth_p1")
+shader_parameter/use_depth = true
+shader_parameter/depth_min = 0.32
+shader_parameter/depth_max = 0.96
+shader_parameter/inclusive_max = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_far"]
+shader = ExtResource("15_sphere_shader")
+shader_parameter/panorama_tex = ExtResource("2_street_p1")
+shader_parameter/depth_map = ExtResource("9_depth_p1")
+shader_parameter/use_depth = true
+shader_parameter/depth_min = 0.93
+shader_parameter/depth_max = 2.0
+shader_parameter/inclusive_max = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_backstop"]
+render_priority = -1
+shader = ExtResource("15_sphere_shader")
+shader_parameter/panorama_tex = ExtResource("2_street_p1")
+shader_parameter/use_depth = false
+
+[sub_resource type="Resource" id="PanoramaNode_1"]
+script = ExtResource("12_pano_node")
+node_id = "street_001"
+display_name = "Street P1"
+panorama_texture = ExtResource("2_street_p1")
+depth_map = ExtResource("9_depth_p1")
+near_max_depth = 0.32
+mid_max_depth = 0.96
+capture_position_world_m = Vector3(-6, 0, 0)
+capture_heading_degrees = 0.0
+walkable_half_width_m = 2.0
+
+[sub_resource type="Resource" id="PanoramaNode_2"]
+script = ExtResource("12_pano_node")
+node_id = "street_002"
+display_name = "Street P2"
+panorama_texture = ExtResource("7_street_p2")
+depth_map = ExtResource("10_depth_p2")
+near_max_depth = 0.32
+mid_max_depth = 0.96
+capture_position_world_m = Vector3(-2, 0, 0)
+capture_heading_degrees = 0.0
+walkable_half_width_m = 2.0
+
+[sub_resource type="Resource" id="PanoramaNode_3"]
+script = ExtResource("12_pano_node")
+node_id = "street_003"
+display_name = "Street P3"
+panorama_texture = ExtResource("13_street_p3")
+depth_map = ExtResource("11_depth_p3")
+near_max_depth = 0.32
+mid_max_depth = 0.96
+capture_position_world_m = Vector3(2, 0, 0)
+capture_heading_degrees = 0.0
+walkable_half_width_m = 2.0
+
+[sub_resource type="Resource" id="PanoramaNode_4"]
+script = ExtResource("12_pano_node")
+node_id = "street_004"
+display_name = "Street P4"
+panorama_texture = ExtResource("14_street_p4")
+depth_map = ExtResource("16_depth_p4")
+near_max_depth = 0.32
+mid_max_depth = 0.96
+capture_position_world_m = Vector3(6, 0, 0)
+capture_heading_degrees = 0.0
+
+[sub_resource type="Resource" id="PhotoTarget_cat"]
+script = ExtResource("17_photo_target")
+target_id = "cat"
+world_position = Vector3(-1.55, 0.3, -4.75)
+texture = ExtResource("18_target_cat")
+node_id = "street_001"
+
+[sub_resource type="Resource" id="PhotoTarget_umbrella"]
+script = ExtResource("17_photo_target")
+target_id = "umbrella"
+world_position = Vector3(6.2, 0.85, -5.0)
+texture = ExtResource("19_target_umbrella")
+node_id = "street_001"
+
+[sub_resource type="Resource" id="PhotoTarget_mural"]
+script = ExtResource("17_photo_target")
+target_id = "mural"
+world_position = Vector3(0.4, 0.21, 9.2)
+texture = ExtResource("20_target_mural")
+node_id = "street_001"
+
+[sub_resource type="Resource" id="PhotoTarget_hydrant"]
+script = ExtResource("17_photo_target")
+target_id = "hydrant"
+world_position = Vector3(-4.2, -0.58, -5.2)
+texture = ExtResource("27_target_hydrant")
+node_id = "street_002"
+
+[sub_resource type="Resource" id="PhotoTarget_cat_black"]
+script = ExtResource("17_photo_target")
+target_id = "cat_black"
+world_position = Vector3(4.6, -0.85, -3.6)
+texture = ExtResource("28_target_cat_black")
+node_id = "street_002"
+
+[sub_resource type="Resource" id="PhotoTarget_umbrella_blue"]
+script = ExtResource("17_photo_target")
+target_id = "umbrella_blue"
+world_position = Vector3(-5.2, -0.14, 6.2)
+texture = ExtResource("29_target_umb_blue")
+node_id = "street_002"
+
+[sub_resource type="Resource" id="PhotoTarget_mailbox"]
+script = ExtResource("17_photo_target")
+target_id = "mailbox"
+world_position = Vector3(2.8, -0.5, -6.5)
+texture = ExtResource("30_target_mailbox")
+node_id = "street_003"
+
+[sub_resource type="Resource" id="PhotoTarget_mural_sunset"]
+script = ExtResource("17_photo_target")
+target_id = "mural_sunset"
+world_position = Vector3(-7.4, 0.21, -1.8)
+texture = ExtResource("31_target_mural_sunset")
+node_id = "street_003"
+
+[sub_resource type="Resource" id="PhotoTarget_cat_tuxedo"]
+script = ExtResource("17_photo_target")
+target_id = "cat_tuxedo"
+world_position = Vector3(3.4, -0.5, 7.6)
+texture = ExtResource("32_target_cat_tuxedo")
+node_id = "street_003"
+
+[sub_resource type="Resource" id="PhotoTarget_neon_sign"]
+script = ExtResource("17_photo_target")
+target_id = "neon_sign"
+world_position = Vector3(-5.0, 0.38, -5.8)
+texture = ExtResource("33_target_sign_post")
+node_id = "street_004"
+
+[sub_resource type="Resource" id="PhotoTarget_umbrella_green"]
+script = ExtResource("17_photo_target")
+target_id = "umbrella_green"
+world_position = Vector3(6.8, -0.14, 1.5)
+texture = ExtResource("34_target_umb_green")
+node_id = "street_004"
+
+[sub_resource type="Resource" id="PhotoTarget_mural_cyber"]
+script = ExtResource("17_photo_target")
+target_id = "mural_cyber"
+world_position = Vector3(-4.6, 0.38, 7.8)
+texture = ExtResource("35_target_mural_cyber")
+node_id = "street_004"
+
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
+walkable_half_width_m = 2.0
+transition_style = 0
+motion_cue_mode = 1
+camera_height_offset = 1.5
+camera_distance_behind = 4.0
+panorama_sphere_radius = 30.0
+near_layer_radius = 8.0
+mid_layer_radius = 20.0
+far_layer_radius = 40.0
+backstop_layer_radius = 100.0
+depth_range_overlap = 0.03
+enable_backstop = true
+corridor_nodes = Array[ExtResource("12_pano_node")]([SubResource("PanoramaNode_1"), SubResource("PanoramaNode_2"), SubResource("PanoramaNode_3"), SubResource("PanoramaNode_4")])
+photo_targets = Array[ExtResource("17_photo_target")]([SubResource("PhotoTarget_cat"), SubResource("PhotoTarget_umbrella"), SubResource("PhotoTarget_mural"), SubResource("PhotoTarget_hydrant"), SubResource("PhotoTarget_cat_black"), SubResource("PhotoTarget_umbrella_blue"), SubResource("PhotoTarget_mailbox"), SubResource("PhotoTarget_mural_sunset"), SubResource("PhotoTarget_cat_tuxedo"), SubResource("PhotoTarget_neon_sign"), SubResource("PhotoTarget_umbrella_green"), SubResource("PhotoTarget_mural_cyber")])
+starting_node_index = 0
 
 [node name="SubViewport" type="SubViewport" parent="."]
 msaa_3d = 0
@@ -32,6 +248,30 @@ render_target_update_mode = 4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewport"]
 environment = SubResource("Environment_1")
+
+[node name="BackstopLayer" type="MeshInstance3D" parent="SubViewport"]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_unit")
+material_override = SubResource("ShaderMaterial_backstop")
+
+[node name="NearLayer" type="MeshInstance3D" parent="SubViewport"]
+transform = Transform3D(8, 0, 0, 0, 8, 0, 0, 0, 8, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_unit")
+material_override = SubResource("ShaderMaterial_near")
+
+[node name="MidLayer" type="MeshInstance3D" parent="SubViewport"]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_unit")
+material_override = SubResource("ShaderMaterial_mid")
+
+[node name="FarLayer" type="MeshInstance3D" parent="SubViewport"]
+transform = Transform3D(40, 0, 0, 0, 40, 0, 0, 0, 40, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_unit")
+material_override = SubResource("ShaderMaterial_far")
 
 [node name="LookCamera" type="Camera3D" parent="SubViewport"]
 rotation_order = 2
@@ -48,6 +288,132 @@ alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("4_char_tex")
 script = ExtResource("5_char_script")
+idle_texture = ExtResource("4_char_tex")
+walk_texture = ExtResource("6_char_walk")
+
+[node name="PhotoTargets" type="Node3D" parent="SubViewport"]
+
+[node name="Crosshair" type="Sprite2D" parent="SubViewport"]
+texture_filter = 1
+position = Vector2(158, 88)
+centered = false
+
+[node name="LockonBrackets" type="Sprite2D" parent="SubViewport"]
+visible = false
+texture_filter = 1
+position = Vector2(155, 85)
+centered = false
+
+[node name="CaptureSparkle" type="Sprite2D" parent="SubViewport"]
+visible = false
+texture_filter = 1
+position = Vector2(160, 90)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="CorridorSparkleGrid" type="Node2D" parent="SubViewport"]
+
+[node name="Sparkle0" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+visible = false
+modulate = Color(1, 0.94, 0.72, 1)
+texture_filter = 1
+position = Vector2(40, 56)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="Sparkle1" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+visible = false
+modulate = Color(1, 0.94, 0.72, 1)
+texture_filter = 1
+position = Vector2(120, 56)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="Sparkle2" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+visible = false
+modulate = Color(1, 0.94, 0.72, 1)
+texture_filter = 1
+position = Vector2(200, 56)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="Sparkle3" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+visible = false
+modulate = Color(1, 0.94, 0.72, 1)
+texture_filter = 1
+position = Vector2(280, 56)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="Sparkle4" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+visible = false
+modulate = Color(1, 0.94, 0.72, 1)
+texture_filter = 1
+position = Vector2(40, 124)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="Sparkle5" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+visible = false
+modulate = Color(1, 0.94, 0.72, 1)
+texture_filter = 1
+position = Vector2(120, 124)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="Sparkle6" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+visible = false
+modulate = Color(1, 0.94, 0.72, 1)
+texture_filter = 1
+position = Vector2(200, 124)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="Sparkle7" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+visible = false
+modulate = Color(1, 0.94, 0.72, 1)
+texture_filter = 1
+position = Vector2(280, 124)
+texture = ExtResource("22_sparkle_burst")
+hframes = 3
+
+[node name="PhotoHud" type="Sprite2D" parent="SubViewport"]
+texture_filter = 1
+position = Vector2(10, 22)
+centered = false
+
+[node name="NodeHud" type="Sprite2D" parent="SubViewport"]
+visible = false
+texture_filter = 1
+position = Vector2(10, 31)
+centered = false
+
+[node name="ShutterButton" type="Sprite2D" parent="SubViewport"]
+texture_filter = 1
+position = Vector2(294, 144)
+texture = ExtResource("21_shutter_btn")
+hframes = 2
+
+[node name="FlashRect" type="ColorRect" parent="SubViewport"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="TransitionRect" type="ColorRect" parent="SubViewport"]
+visible = false
+material = SubResource("ShaderMaterial_transition")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="DisplayLayer" type="CanvasLayer" parent="."]
 
@@ -62,3 +428,18 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
+
+[node name="ShutterAudioPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("23_sfx_shutter")
+
+[node name="CaptureAudioPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("24_sfx_capture")
+
+[node name="CompletionAudioPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("25_sfx_complete")
+
+[node name="LockonAudioPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("26_sfx_lockon")
+
+[node name="CorridorCompletionAudioPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("36_sfx_corridor_complete")
