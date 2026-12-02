@@ -1,0 +1,64 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Texture2D" path="res://assets/textures/test_panorama.png" id="2_pano"]
+[ext_resource type="Shader" path="res://shaders/pixel_art_quantize.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://assets/sprites/character_idle.png" id="4_char_tex"]
+[ext_resource type="Script" path="res://scripts/character_idle.gd" id="5_char_script"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_1"]
+panorama = ExtResource("2_pano")
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("PanoramaSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+shader = ExtResource("3_shader")
+shader_parameter/palette_levels = 5
+shader_parameter/dither_strength = 0.45
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="SubViewport" type="SubViewport" parent="."]
+msaa_3d = 0
+canvas_item_default_texture_filter = 0
+size = Vector2i(320, 180)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewport"]
+environment = SubResource("Environment_1")
+
+[node name="LookCamera" type="Camera3D" parent="SubViewport"]
+rotation_order = 2
+current = true
+fov = 75.0
+
+[node name="CharacterSprite" type="Sprite3D" parent="SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, -4)
+offset = Vector2(0, 24)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("4_char_tex")
+script = ExtResource("5_char_script")
+
+[node name="DisplayLayer" type="CanvasLayer" parent="."]
+
+[node name="ViewportDisplay" type="TextureRect" parent="DisplayLayer"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
