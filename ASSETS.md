@@ -1,4 +1,17 @@
-# Panorama Assets Guide
+# Real-World Simulation & Panorama Assets Guide
+
+## Hybrid World & Branching Neighborhood Architecture
+`Grx` renders a hybrid dual-viewport composite:
+- **`SubViewport` (`1280×720`)**: High-resolution 360° equirectangular panorama spheres (`NearLayer` `10 m`, `MidLayer` `22 m`, `FarLayer` `44 m`, `BackstopLayer` `100 m`), dynamic day/night/weather shader (`panorama_sphere.gdshader`), autonomous 3D vehicles & traffic signals (`TrafficManager`), rain particles (`WeatherParticles`), and `TEXTURE_FILTER_NEAREST` pixel-art sprites (`CharacterSprite`, `PhotoTargets`, `AmbientProps`, `NpcManager`, `ExitMarkers`) sharing a single 3D Z-buffer for real occlusion.
+- **`HudSubViewport` (`320×180`, transparent)**: Crisp pixel-art HUD, crosshair/lock-on brackets, simulation clock/weather status, interactive neighborhood minimap, optical zoom toggle (`1X / 2X / 3X`), photo album overlay, and `TitleLayer`.
+
+The default neighborhood (`res://assets/textures/neighborhood/`) contains **10 interconnected nodes** forming a 2×2 city block loop + 2 indoor interiors (`street_w1`, `crossroads_main`, `street_e1`, `plaza_east`, `oak_north`, `cafe_interior`, `market_south`, `gallery_interior`, `park_plaza`, `alley_neon`).
+
+Regenerate the 10-node neighborhood panoramas, 16-bit depth maps, and night emissive masks at any time with:
+```bash
+godot --headless --path . --script res://scripts/tools/generate_neighborhood_panoramas.gd
+godot --headless --import --quit
+```
 
 ## Where to Place Real Equirectangular Panoramas
 Drop your final equirectangular panorama texture into:
@@ -81,14 +94,18 @@ res://assets/sprites/character_walk.png
 
 | Asset | Layout & Frame Size | Pivot & Orientation |
 | --- | --- | --- |
-| `character_idle.png` | Single `32×48` px frame | Bottom-center (`y = height - 1` feet flush); facing camera |
-| `character_walk.png` | `128×48` px horizontal strip (`4` frames × `32×48` px cells) | Bottom-center of each `32`-wide cell (`y = 47` flush); **right-facing (`+X`)** so `flip_h = true` walks left |
+| `character_idle.png` | `192×48` px horizontal strip (`6` frames × `32×48`: `0..3` breathing, `4..5` blink) | Bottom-center (`y = height - 1` feet flush); facing camera |
+| `character_walk.png` | `192×48` px horizontal strip (`6` frames × `32×48` px cells) | Bottom-center of each `32`-wide cell (`y = 47` flush); **right-facing (`+X`)** so `flip_h = true` walks left |
+| `character_ready.png` | `64×48` px horizontal strip (`2` frames × `32×48` px cells) | Bottom-center; `0` neutral, `1` locked-on anticipation crouch |
+| `character_turn.png` | `64×48` px horizontal strip (`2` frames × `32×48` px cells) | Bottom-center; `0` 1px horizontal squash, `1` mid-pivot turn |
 
 **Walk strip frame order (`character_walk.png`, left-to-right):**
 1. Frame `0` (`x = 0..31`): **contact-left**
 2. Frame `1` (`x = 32..63`): **passing-left**
-3. Frame `2` (`x = 64..95`): **contact-right**
-4. Frame `3` (`x = 96..127`): **passing-right**
+3. Frame `2` (`x = 64..95`): **high-left**
+4. Frame `3` (`x = 96..127`): **contact-right**
+5. Frame `4` (`x = 128..159`): **passing-right**
+6. Frame `5` (`x = 160..191`): **high-right**
 
 **Shared sprite requirements:**
 - **Format**: Transparent `PNG` (`RGBA8`) with crisp pixel edges and a 1px dark outline
@@ -113,8 +130,8 @@ Three ground-anchored `Sprite3D` props sit inside `SubViewport/ParallaxProps` at
 
 | Asset | Size | Description |
 | --- | --- | --- |
-| `res://assets/sprites/prop_bush.png` | `16×16` px | Dark green foliage bush with 1px dark outline |
-| `res://assets/sprites/prop_lamp.png` | `8×32` px | Grey streetlamp post with warm-yellow head and 1px outline |
+| `res://assets/sprites/prop_bush.png` | `32×16` px (`2` frames × `16×16`) | Dark green foliage bush with 1px dark outline and gentle sway frame |
+| `res://assets/sprites/prop_lamp.png` | `16×32` px (`2` frames × `8×32`) | Grey streetlamp post with warm-yellow / dimmed head and 1px outline |
 | `res://assets/sprites/prop_marker.png` | `8×16` px | Alternating red/white road bollard with 1px outline |
 
 All three must keep `compress/mode = Lossless` (`0`), `mipmaps/generate = false`, and `detect_3d/compress_to = 0` in their `.import` files.
@@ -126,23 +143,28 @@ Three `PhotoTarget` `Sprite3D` subjects (`pixel_size = 0.044`, `billboard = BILL
 
 | Asset | Size & Layout | Description |
 | --- | --- | --- |
-| `res://assets/sprites/target_cat.png` | `16×16` px | Small amber/cream cat sitting on a slate ledge with 1px dark outline |
-| `res://assets/sprites/target_umbrella.png` | `32×32` px | Street vendor's rust/cream striped umbrella with 1px dark outline |
-| `res://assets/sprites/target_mural.png` | `24×24` px | Painted brick fragment with abstract teal/gold geometric motif and 1px outline |
-| `res://assets/sprites/target_mural_wall.png` | `32×64` px | Grounded brick wall pillar with plinth, grass base tufts, and lower-wall mural |
-| `res://assets/sprites/target_hydrant.png` | `16×28` px | Crimson fire hydrant with brass dome/caps (`P2`) |
-| `res://assets/sprites/target_cat_black.png` | `16×16` px | Midnight charcoal cat with gold eyes on curb ledge (`P2`) |
-| `res://assets/sprites/target_umbrella_blue.png` | `32×48` px | Tall cobalt-blue & white striped cafe umbrella (`P2`) |
-| `res://assets/sprites/target_mailbox.png` | `16×32` px | Royal-blue postal dropbox with gold crest (`P3`) |
-| `res://assets/sprites/target_mural_sunset.png` | `32×64` px | Cream stucco wall pillar with coral/magenta sunburst mural (`P3`) |
-| `res://assets/sprites/target_cat_tuxedo.png` | `16×32` px | Tuxedo cat perched on grounded wooden street crate (`P3`) |
-| `res://assets/sprites/target_sign_post.png` | `24×72` px | Tall iron street post with neon cyan/magenta coffee sign (`P4`) |
-| `res://assets/sprites/target_umbrella_green.png` | `32×48` px | Tall forest-green & gold striped cafe umbrella (`P4`) |
-| `res://assets/sprites/target_mural_cyber.png` | `32×72` px | Tall basalt wall pillar with neon lime/violet circuit mural (`P4`) |
+| `res://assets/sprites/target_cat.png` | `32×16` px (`2` frames) | Small amber/cream cat sitting on a slate ledge with ear/tail idle |
+| `res://assets/sprites/target_umbrella.png` | `64×32` px (`2` frames) | Street vendor's rust/cream striped umbrella with gentle canopy sway |
+| `res://assets/sprites/target_mural.png` | `48×24` px (`2` frames) | Painted brick fragment with shimmering teal/gold motif |
+| `res://assets/sprites/target_mural_wall.png` | `64×64` px (`2` frames) | Grounded brick wall pillar with plinth, grass tufts, and shimmering mural |
+| `res://assets/sprites/target_hydrant.png` | `32×28` px (`2` frames, static) | Crimson fire hydrant with brass dome/caps (`P2`) |
+| `res://assets/sprites/target_cat_black.png` | `32×16` px (`2` frames) | Midnight charcoal cat with gold eyes and ear/tail idle (`P2`) |
+| `res://assets/sprites/target_umbrella_blue.png` | `64×48` px (`2` frames) | Tall cobalt-blue & white striped cafe umbrella with sway (`P2`) |
+| `res://assets/sprites/target_mailbox.png` | `32×32` px (`2` frames, static) | Royal-blue postal dropbox with gold crest (`P3`) |
+| `res://assets/sprites/target_mural_sunset.png` | `64×64` px (`2` frames) | Cream stucco wall pillar with shimmering sunburst mural (`P3`) |
+| `res://assets/sprites/target_cat_tuxedo.png` | `32×32` px (`2` frames) | Tuxedo cat on grounded wooden crate with ear/tail idle (`P3`) |
+| `res://assets/sprites/target_sign_post.png` | `48×72` px (`2` frames) | Tall iron street post with flickering neon coffee sign (`P4`) |
+| `res://assets/sprites/target_umbrella_green.png` | `64×48` px (`2` frames) | Tall forest-green & gold striped cafe umbrella with sway (`P4`) |
+| `res://assets/sprites/target_mural_cyber.png` | `64×72` px (`2` frames) | Tall basalt wall pillar with shimmering circuit mural (`P4`) |
 | `res://assets/sprites/shutter_button.png` | `48×24` px (`2` frames × `24×24`) | Pixel-art camera shutter icon (`0`: idle, `1`: pressed) |
 | `res://assets/sprites/sparkle_burst.png` | `72×24` px (`3` frames × `24×24`) | Discrete 3-frame expanding pixel-art capture sparkle burst |
+| `res://assets/sprites/title_button_play.png` | `48×16` px | Pixel-art cream/bevel `PLAY` button with 1px dark outline (`TitleLayer`) |
+| `res://assets/sprites/title_button_continue.png` | `48×16` px | Pixel-art cream/bevel `CONTINUE` button with 1px dark outline (`TitleLayer`) |
+| `res://assets/sprites/title_button_newgame.png` | `48×16` px | Pixel-art cream/bevel `NEW GAME` button with 1px dark outline (`TitleLayer`) |
+| `res://assets/sprites/title_button_yes.png` | `32×16` px | Pixel-art cream/bevel `YES` confirmation button (`ConfirmRow`) |
+| `res://assets/sprites/title_button_no.png` | `32×16` px | Pixel-art cream/bevel `NO` confirmation button (`ConfirmRow`) |
 
-All fifteen keep `compress/mode = 0` (Lossless), `mipmaps/generate = false`, and `detect_3d/compress_to = 0` in their `.import` files. Regenerate at any time with:
+All twenty keep `compress/mode = 0` (Lossless), `mipmaps/generate = false`, and `detect_3d/compress_to = 0` in their `.import` files. Save progress persists as JSON (`{"version": 1, "captured": ...}`) at `user://grx_save.json` (configurable via `Main.save_path`). Regenerate the sprite assets at any time with:
 
 ```bash
 godot --headless --path . --script res://scripts/tools/generate_photo_assets.gd

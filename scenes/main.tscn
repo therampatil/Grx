@@ -1,21 +1,16 @@
-[gd_scene load_steps=61 format=3]
+[gd_scene load_steps=64 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Texture2D" path="res://assets/textures/street_p1.png" id="2_street_p1"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/crossroads_main.png" id="2_crossroads_tex"]
 [ext_resource type="Shader" path="res://shaders/pixel_art_quantize.gdshader" id="3_shader"]
 [ext_resource type="Texture2D" path="res://assets/sprites/character_idle.png" id="4_char_tex"]
 [ext_resource type="Script" path="res://scripts/character.gd" id="5_char_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/character_walk.png" id="6_char_walk"]
-[ext_resource type="Texture2D" path="res://assets/textures/street_p2.png" id="7_street_p2"]
 [ext_resource type="Shader" path="res://shaders/transition_overlay.gdshader" id="8_trans_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/street_p1_depth.png" id="9_depth_p1"]
-[ext_resource type="Texture2D" path="res://assets/textures/street_p2_depth.png" id="10_depth_p2"]
-[ext_resource type="Texture2D" path="res://assets/textures/street_p3_depth.png" id="11_depth_p3"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/crossroads_main_depth.png" id="9_crossroads_depth"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/crossroads_main_emissive.png" id="10_crossroads_em"]
 [ext_resource type="Script" path="res://scripts/panorama_node.gd" id="12_pano_node"]
-[ext_resource type="Texture2D" path="res://assets/textures/street_p3.png" id="13_street_p3"]
-[ext_resource type="Texture2D" path="res://assets/textures/street_p4.png" id="14_street_p4"]
 [ext_resource type="Shader" path="res://shaders/panorama_sphere.gdshader" id="15_sphere_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/street_p4_depth.png" id="16_depth_p4"]
 [ext_resource type="Script" path="res://scripts/photo_target.gd" id="17_photo_target"]
 [ext_resource type="Texture2D" path="res://assets/sprites/target_cat.png" id="18_target_cat"]
 [ext_resource type="Texture2D" path="res://assets/sprites/target_umbrella.png" id="19_target_umbrella"]
@@ -36,10 +31,36 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/target_umbrella_green.png" id="34_target_umb_green"]
 [ext_resource type="Texture2D" path="res://assets/sprites/target_mural_cyber.png" id="35_target_mural_cyber"]
 [ext_resource type="AudioStream" path="res://assets/audio/corridor_complete_jingle.wav" id="36_sfx_corridor_complete"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_bush.png" id="37_prop_bush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_lamp.png" id="38_prop_lamp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/prop_marker.png" id="39_prop_marker"]
+[ext_resource type="Texture2D" path="res://assets/sprites/title_button_play.png" id="40_btn_play"]
+[ext_resource type="Texture2D" path="res://assets/sprites/title_button_continue.png" id="41_btn_continue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/title_button_newgame.png" id="42_btn_newgame"]
+[ext_resource type="Texture2D" path="res://assets/sprites/title_button_yes.png" id="43_btn_yes"]
+[ext_resource type="Texture2D" path="res://assets/sprites/title_button_no.png" id="44_btn_no"]
+[ext_resource type="Texture2D" path="res://assets/sprites/character_ready.png" id="45_char_ready"]
+[ext_resource type="Texture2D" path="res://assets/sprites/character_turn.png" id="46_char_turn"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/street_w1.tres" id="47_node_w1"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/crossroads_main.tres" id="48_node_cross"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/street_e1.tres" id="49_node_e1"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/plaza_east.tres" id="50_node_plaza"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/oak_north.tres" id="51_node_oakn"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/cafe_interior.tres" id="52_node_cafe"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/market_south.tres" id="53_node_markets"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/gallery_interior.tres" id="54_node_gallery"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/park_plaza.tres" id="55_node_park"]
+[ext_resource type="Resource" path="res://assets/textures/neighborhood/alley_neon.tres" id="56_node_alley"]
+[ext_resource type="Script" path="res://scripts/simulation/world_simulation.gd" id="57_world_sim"]
+[ext_resource type="Script" path="res://scripts/simulation/traffic_manager.gd" id="58_traffic_mgr"]
+[ext_resource type="Script" path="res://scripts/simulation/npc_manager.gd" id="59_npc_mgr"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
 background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.95, 0.95, 1, 1)
+ambient_light_energy = 0.85
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
 shader = ExtResource("3_shader")
@@ -60,27 +81,33 @@ rings = 32
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_near"]
 shader = ExtResource("15_sphere_shader")
-shader_parameter/panorama_tex = ExtResource("2_street_p1")
-shader_parameter/depth_map = ExtResource("9_depth_p1")
+shader_parameter/panorama_tex = ExtResource("2_crossroads_tex")
+shader_parameter/depth_map = ExtResource("9_crossroads_depth")
+shader_parameter/emissive_mask = ExtResource("10_crossroads_em")
 shader_parameter/use_depth = true
+shader_parameter/use_emissive = true
 shader_parameter/depth_min = 0.0
 shader_parameter/depth_max = 0.32
 shader_parameter/inclusive_max = false
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mid"]
 shader = ExtResource("15_sphere_shader")
-shader_parameter/panorama_tex = ExtResource("2_street_p1")
-shader_parameter/depth_map = ExtResource("9_depth_p1")
+shader_parameter/panorama_tex = ExtResource("2_crossroads_tex")
+shader_parameter/depth_map = ExtResource("9_crossroads_depth")
+shader_parameter/emissive_mask = ExtResource("10_crossroads_em")
 shader_parameter/use_depth = true
+shader_parameter/use_emissive = true
 shader_parameter/depth_min = 0.32
 shader_parameter/depth_max = 0.96
 shader_parameter/inclusive_max = false
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_far"]
 shader = ExtResource("15_sphere_shader")
-shader_parameter/panorama_tex = ExtResource("2_street_p1")
-shader_parameter/depth_map = ExtResource("9_depth_p1")
+shader_parameter/panorama_tex = ExtResource("2_crossroads_tex")
+shader_parameter/depth_map = ExtResource("9_crossroads_depth")
+shader_parameter/emissive_mask = ExtResource("10_crossroads_em")
 shader_parameter/use_depth = true
+shader_parameter/use_emissive = true
 shader_parameter/depth_min = 0.93
 shader_parameter/depth_max = 2.0
 shader_parameter/inclusive_max = true
@@ -88,166 +115,150 @@ shader_parameter/inclusive_max = true
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_backstop"]
 render_priority = -1
 shader = ExtResource("15_sphere_shader")
-shader_parameter/panorama_tex = ExtResource("2_street_p1")
+shader_parameter/panorama_tex = ExtResource("2_crossroads_tex")
+shader_parameter/emissive_mask = ExtResource("10_crossroads_em")
 shader_parameter/use_depth = false
+shader_parameter/use_emissive = true
 
-[sub_resource type="Resource" id="PanoramaNode_1"]
-script = ExtResource("12_pano_node")
-node_id = "street_001"
-display_name = "Street P1"
-panorama_texture = ExtResource("2_street_p1")
-depth_map = ExtResource("9_depth_p1")
-near_max_depth = 0.32
-mid_max_depth = 0.96
-capture_position_world_m = Vector3(-6, 0, 0)
-capture_heading_degrees = 0.0
-walkable_half_width_m = 2.0
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_rain"]
+emission_shape = 3
+emission_box_extents = Vector3(6, 1, 6)
+direction = Vector3(0.08, -1, 0)
+spread = 3.0
+initial_velocity_min = 8.5
+initial_velocity_max = 11.0
+gravity = Vector3(0, -4, 0)
 
-[sub_resource type="Resource" id="PanoramaNode_2"]
-script = ExtResource("12_pano_node")
-node_id = "street_002"
-display_name = "Street P2"
-panorama_texture = ExtResource("7_street_p2")
-depth_map = ExtResource("10_depth_p2")
-near_max_depth = 0.32
-mid_max_depth = 0.96
-capture_position_world_m = Vector3(-2, 0, 0)
-capture_heading_degrees = 0.0
-walkable_half_width_m = 2.0
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rain"]
+shading_mode = 0
+albedo_color = Color(0.75, 0.85, 0.98, 0.72)
 
-[sub_resource type="Resource" id="PanoramaNode_3"]
-script = ExtResource("12_pano_node")
-node_id = "street_003"
-display_name = "Street P3"
-panorama_texture = ExtResource("13_street_p3")
-depth_map = ExtResource("11_depth_p3")
-near_max_depth = 0.32
-mid_max_depth = 0.96
-capture_position_world_m = Vector3(2, 0, 0)
-capture_heading_degrees = 0.0
-walkable_half_width_m = 2.0
-
-[sub_resource type="Resource" id="PanoramaNode_4"]
-script = ExtResource("12_pano_node")
-node_id = "street_004"
-display_name = "Street P4"
-panorama_texture = ExtResource("14_street_p4")
-depth_map = ExtResource("16_depth_p4")
-near_max_depth = 0.32
-mid_max_depth = 0.96
-capture_position_world_m = Vector3(6, 0, 0)
-capture_heading_degrees = 0.0
+[sub_resource type="BoxMesh" id="BoxMesh_rain"]
+material = SubResource("StandardMaterial3D_rain")
+size = Vector3(0.025, 0.35, 0.025)
 
 [sub_resource type="Resource" id="PhotoTarget_cat"]
 script = ExtResource("17_photo_target")
 target_id = "cat"
-world_position = Vector3(-1.55, 0.3, -4.75)
+world_position = Vector3(-1.5, -0.85, -5.2)
 texture = ExtResource("18_target_cat")
-node_id = "street_001"
+node_id = "street_w1"
 
 [sub_resource type="Resource" id="PhotoTarget_umbrella"]
 script = ExtResource("17_photo_target")
 target_id = "umbrella"
-world_position = Vector3(6.2, 0.85, -5.0)
+world_position = Vector3(1.8, -0.5, -5.6)
 texture = ExtResource("19_target_umbrella")
-node_id = "street_001"
-
-[sub_resource type="Resource" id="PhotoTarget_mural"]
-script = ExtResource("17_photo_target")
-target_id = "mural"
-world_position = Vector3(0.4, 0.21, 9.2)
-texture = ExtResource("20_target_mural")
-node_id = "street_001"
+node_id = "street_w1"
 
 [sub_resource type="Resource" id="PhotoTarget_hydrant"]
 script = ExtResource("17_photo_target")
 target_id = "hydrant"
-world_position = Vector3(-4.2, -0.58, -5.2)
+world_position = Vector3(-2.7, -0.58, -5.9)
 texture = ExtResource("27_target_hydrant")
-node_id = "street_002"
+node_id = "crossroads_main"
 
 [sub_resource type="Resource" id="PhotoTarget_cat_black"]
 script = ExtResource("17_photo_target")
 target_id = "cat_black"
-world_position = Vector3(4.6, -0.85, -3.6)
+world_position = Vector3(2.8, -0.85, -1.9)
 texture = ExtResource("28_target_cat_black")
-node_id = "street_002"
+node_id = "crossroads_main"
 
 [sub_resource type="Resource" id="PhotoTarget_umbrella_blue"]
 script = ExtResource("17_photo_target")
 target_id = "umbrella_blue"
-world_position = Vector3(-5.2, -0.14, 6.2)
+world_position = Vector3(-1.6, -0.14, -5.8)
 texture = ExtResource("29_target_umb_blue")
-node_id = "street_002"
+node_id = "street_e1"
 
 [sub_resource type="Resource" id="PhotoTarget_mailbox"]
 script = ExtResource("17_photo_target")
 target_id = "mailbox"
-world_position = Vector3(2.8, -0.5, -6.5)
+world_position = Vector3(2.2, -0.5, -2.1)
 texture = ExtResource("30_target_mailbox")
-node_id = "street_003"
+node_id = "street_e1"
 
 [sub_resource type="Resource" id="PhotoTarget_mural_sunset"]
 script = ExtResource("17_photo_target")
 target_id = "mural_sunset"
-world_position = Vector3(-7.4, 0.21, -1.8)
+world_position = Vector3(2.8, 0.21, -5.0)
 texture = ExtResource("31_target_mural_sunset")
-node_id = "street_003"
+node_id = "plaza_east"
+
+[sub_resource type="Resource" id="PhotoTarget_mural"]
+script = ExtResource("17_photo_target")
+target_id = "mural"
+world_position = Vector3(3.0, 0.21, -5.2)
+texture = ExtResource("20_target_mural")
+node_id = "oak_north"
 
 [sub_resource type="Resource" id="PhotoTarget_cat_tuxedo"]
 script = ExtResource("17_photo_target")
 target_id = "cat_tuxedo"
-world_position = Vector3(3.4, -0.5, 7.6)
+world_position = Vector3(-0.2, -0.5, -5.4)
 texture = ExtResource("32_target_cat_tuxedo")
-node_id = "street_003"
-
-[sub_resource type="Resource" id="PhotoTarget_neon_sign"]
-script = ExtResource("17_photo_target")
-target_id = "neon_sign"
-world_position = Vector3(-5.0, 0.38, -5.8)
-texture = ExtResource("33_target_sign_post")
-node_id = "street_004"
+node_id = "cafe_interior"
 
 [sub_resource type="Resource" id="PhotoTarget_umbrella_green"]
 script = ExtResource("17_photo_target")
 target_id = "umbrella_green"
-world_position = Vector3(6.8, -0.14, 1.5)
+world_position = Vector3(2.6, -0.14, -4.8)
 texture = ExtResource("34_target_umb_green")
-node_id = "street_004"
+node_id = "market_south"
+
+[sub_resource type="Resource" id="PhotoTarget_neon_sign"]
+script = ExtResource("17_photo_target")
+target_id = "neon_sign"
+world_position = Vector3(2.4, 0.38, -5.4)
+texture = ExtResource("33_target_sign_post")
+node_id = "alley_neon"
 
 [sub_resource type="Resource" id="PhotoTarget_mural_cyber"]
 script = ExtResource("17_photo_target")
 target_id = "mural_cyber"
-world_position = Vector3(-4.6, 0.38, 7.8)
+world_position = Vector3(-2.7, 0.38, -3.5)
 texture = ExtResource("35_target_mural_cyber")
-node_id = "street_004"
+node_id = "alley_neon"
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
-walkable_half_width_m = 2.0
+walkable_half_width_m = 3.2
 transition_style = 0
 motion_cue_mode = 1
 camera_height_offset = 1.5
 camera_distance_behind = 4.0
 panorama_sphere_radius = 30.0
-near_layer_radius = 8.0
-mid_layer_radius = 20.0
-far_layer_radius = 40.0
+near_layer_radius = 10.0
+mid_layer_radius = 22.0
+far_layer_radius = 44.0
 backstop_layer_radius = 100.0
 depth_range_overlap = 0.03
 enable_backstop = true
-corridor_nodes = Array[ExtResource("12_pano_node")]([SubResource("PanoramaNode_1"), SubResource("PanoramaNode_2"), SubResource("PanoramaNode_3"), SubResource("PanoramaNode_4")])
-photo_targets = Array[ExtResource("17_photo_target")]([SubResource("PhotoTarget_cat"), SubResource("PhotoTarget_umbrella"), SubResource("PhotoTarget_mural"), SubResource("PhotoTarget_hydrant"), SubResource("PhotoTarget_cat_black"), SubResource("PhotoTarget_umbrella_blue"), SubResource("PhotoTarget_mailbox"), SubResource("PhotoTarget_mural_sunset"), SubResource("PhotoTarget_cat_tuxedo"), SubResource("PhotoTarget_neon_sign"), SubResource("PhotoTarget_umbrella_green"), SubResource("PhotoTarget_mural_cyber")])
-starting_node_index = 0
+corridor_nodes = Array[ExtResource("12_pano_node")]([ExtResource("47_node_w1"), ExtResource("48_node_cross"), ExtResource("49_node_e1"), ExtResource("50_node_plaza"), ExtResource("51_node_oakn"), ExtResource("52_node_cafe"), ExtResource("53_node_markets"), ExtResource("54_node_gallery"), ExtResource("55_node_park"), ExtResource("56_node_alley")])
+photo_targets = Array[ExtResource("17_photo_target")]([SubResource("PhotoTarget_cat"), SubResource("PhotoTarget_umbrella"), SubResource("PhotoTarget_hydrant"), SubResource("PhotoTarget_cat_black"), SubResource("PhotoTarget_umbrella_blue"), SubResource("PhotoTarget_mailbox"), SubResource("PhotoTarget_mural_sunset"), SubResource("PhotoTarget_mural"), SubResource("PhotoTarget_cat_tuxedo"), SubResource("PhotoTarget_umbrella_green"), SubResource("PhotoTarget_neon_sign"), SubResource("PhotoTarget_mural_cyber")])
+starting_node_index = 1
+reset_progress_on_start = false
+save_path = "user://grx_save.json"
+save_on_capture = true
+autoload_on_start = true
+show_title_on_start = true
+
+[node name="WorldSimulation" type="Node" parent="."]
+script = ExtResource("57_world_sim")
 
 [node name="SubViewport" type="SubViewport" parent="."]
 msaa_3d = 0
 canvas_item_default_texture_filter = 0
-size = Vector2i(320, 180)
+size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewport"]
 environment = SubResource("Environment_1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewport"]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
+light_energy = 1.1
 
 [node name="BackstopLayer" type="MeshInstance3D" parent="SubViewport"]
 transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0)
@@ -256,19 +267,19 @@ mesh = SubResource("SphereMesh_unit")
 material_override = SubResource("ShaderMaterial_backstop")
 
 [node name="NearLayer" type="MeshInstance3D" parent="SubViewport"]
-transform = Transform3D(8, 0, 0, 0, 8, 0, 0, 0, 8, 0, 0, 0)
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_unit")
 material_override = SubResource("ShaderMaterial_near")
 
 [node name="MidLayer" type="MeshInstance3D" parent="SubViewport"]
-transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 0)
+transform = Transform3D(22, 0, 0, 0, 22, 0, 0, 0, 22, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_unit")
 material_override = SubResource("ShaderMaterial_mid")
 
 [node name="FarLayer" type="MeshInstance3D" parent="SubViewport"]
-transform = Transform3D(40, 0, 0, 0, 40, 0, 0, 0, 40, 0, 0, 0)
+transform = Transform3D(44, 0, 0, 0, 44, 0, 0, 0, 44, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_unit")
 material_override = SubResource("ShaderMaterial_far")
@@ -287,33 +298,181 @@ shaded = false
 alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("4_char_tex")
+hframes = 6
 script = ExtResource("5_char_script")
 idle_texture = ExtResource("4_char_tex")
 walk_texture = ExtResource("6_char_walk")
+ready_texture = ExtResource("45_char_ready")
+turn_texture = ExtResource("46_char_turn")
 
 [node name="PhotoTargets" type="Node3D" parent="SubViewport"]
 
-[node name="Crosshair" type="Sprite2D" parent="SubViewport"]
+[node name="AmbientProps" type="Node3D" parent="SubViewport"]
+
+[node name="W1BushLeft" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.848, -5.8)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("37_prop_bush")
+hframes = 2
+metadata/node_id = "street_w1"
+
+[node name="W1LampRight" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -0.496, -5.9)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("38_prop_lamp")
+hframes = 2
+metadata/node_id = "street_w1"
+
+[node name="CrossMarkerNW" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, -0.848, -6.2)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("39_prop_marker")
+metadata/node_id = "crossroads_main"
+
+[node name="CrossLampNE" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, -0.496, -6.2)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("38_prop_lamp")
+hframes = 2
+metadata/node_id = "crossroads_main"
+
+[node name="OakBushCafe" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, -0.848, -5.6)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("37_prop_bush")
+hframes = 2
+metadata/node_id = "oak_north"
+
+[node name="OakLampNorth" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, -0.496, -6.0)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("38_prop_lamp")
+hframes = 2
+metadata/node_id = "oak_north"
+
+[node name="ParkBush1" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -0.848, -5.5)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("37_prop_bush")
+hframes = 2
+metadata/node_id = "park_plaza"
+
+[node name="ParkBush2" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.848, -3.2)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("37_prop_bush")
+hframes = 2
+metadata/node_id = "park_plaza"
+
+[node name="AlleyMarker1" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, -0.848, -6.0)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("39_prop_marker")
+metadata/node_id = "alley_neon"
+
+[node name="AlleyLamp1" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, -0.496, -2.4)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("38_prop_lamp")
+hframes = 2
+metadata/node_id = "alley_neon"
+
+[node name="PlazaBush" type="Sprite3D" parent="SubViewport/AmbientProps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, -0.848, -6.0)
+pixel_size = 0.044
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("37_prop_bush")
+hframes = 2
+metadata/node_id = "plaza_east"
+
+[node name="ExitMarkers" type="Node3D" parent="SubViewport"]
+
+[node name="TrafficManager" type="Node3D" parent="SubViewport"]
+script = ExtResource("58_traffic_mgr")
+
+[node name="NpcManager" type="Node3D" parent="SubViewport"]
+script = ExtResource("59_npc_mgr")
+
+[node name="WeatherParticles" type="GPUParticles3D" parent="SubViewport"]
+visible = false
+emitting = false
+amount = 220
+lifetime = 0.85
+visibility_aabb = AABB(-8, -6, -8, 16, 10, 16)
+process_material = SubResource("ParticleProcessMaterial_rain")
+draw_pass_1 = SubResource("BoxMesh_rain")
+
+[node name="HudSubViewport" type="SubViewport" parent="."]
+transparent_bg = true
+msaa_3d = 0
+canvas_item_default_texture_filter = 0
+size = Vector2i(320, 180)
+render_target_update_mode = 4
+
+[node name="Crosshair" type="Sprite2D" parent="HudSubViewport"]
 texture_filter = 1
 position = Vector2(158, 88)
 centered = false
 
-[node name="LockonBrackets" type="Sprite2D" parent="SubViewport"]
+[node name="LockonBrackets" type="Sprite2D" parent="HudSubViewport"]
 visible = false
 texture_filter = 1
 position = Vector2(155, 85)
 centered = false
 
-[node name="CaptureSparkle" type="Sprite2D" parent="SubViewport"]
+[node name="CaptureSparkle" type="Sprite2D" parent="HudSubViewport"]
 visible = false
 texture_filter = 1
 position = Vector2(160, 90)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="CorridorSparkleGrid" type="Node2D" parent="SubViewport"]
+[node name="CorridorSparkleGrid" type="Node2D" parent="HudSubViewport"]
 
-[node name="Sparkle0" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+[node name="Sparkle0" type="Sprite2D" parent="HudSubViewport/CorridorSparkleGrid"]
 visible = false
 modulate = Color(1, 0.94, 0.72, 1)
 texture_filter = 1
@@ -321,7 +480,7 @@ position = Vector2(40, 56)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="Sparkle1" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+[node name="Sparkle1" type="Sprite2D" parent="HudSubViewport/CorridorSparkleGrid"]
 visible = false
 modulate = Color(1, 0.94, 0.72, 1)
 texture_filter = 1
@@ -329,7 +488,7 @@ position = Vector2(120, 56)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="Sparkle2" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+[node name="Sparkle2" type="Sprite2D" parent="HudSubViewport/CorridorSparkleGrid"]
 visible = false
 modulate = Color(1, 0.94, 0.72, 1)
 texture_filter = 1
@@ -337,7 +496,7 @@ position = Vector2(200, 56)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="Sparkle3" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+[node name="Sparkle3" type="Sprite2D" parent="HudSubViewport/CorridorSparkleGrid"]
 visible = false
 modulate = Color(1, 0.94, 0.72, 1)
 texture_filter = 1
@@ -345,7 +504,7 @@ position = Vector2(280, 56)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="Sparkle4" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+[node name="Sparkle4" type="Sprite2D" parent="HudSubViewport/CorridorSparkleGrid"]
 visible = false
 modulate = Color(1, 0.94, 0.72, 1)
 texture_filter = 1
@@ -353,7 +512,7 @@ position = Vector2(40, 124)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="Sparkle5" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+[node name="Sparkle5" type="Sprite2D" parent="HudSubViewport/CorridorSparkleGrid"]
 visible = false
 modulate = Color(1, 0.94, 0.72, 1)
 texture_filter = 1
@@ -361,7 +520,7 @@ position = Vector2(120, 124)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="Sparkle6" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+[node name="Sparkle6" type="Sprite2D" parent="HudSubViewport/CorridorSparkleGrid"]
 visible = false
 modulate = Color(1, 0.94, 0.72, 1)
 texture_filter = 1
@@ -369,7 +528,7 @@ position = Vector2(200, 124)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="Sparkle7" type="Sprite2D" parent="SubViewport/CorridorSparkleGrid"]
+[node name="Sparkle7" type="Sprite2D" parent="HudSubViewport/CorridorSparkleGrid"]
 visible = false
 modulate = Color(1, 0.94, 0.72, 1)
 texture_filter = 1
@@ -377,24 +536,67 @@ position = Vector2(280, 124)
 texture = ExtResource("22_sparkle_burst")
 hframes = 3
 
-[node name="PhotoHud" type="Sprite2D" parent="SubViewport"]
+[node name="PhotoHud" type="Sprite2D" parent="HudSubViewport"]
 texture_filter = 1
-position = Vector2(10, 22)
+position = Vector2(10, 8)
 centered = false
 
-[node name="NodeHud" type="Sprite2D" parent="SubViewport"]
+[node name="NodeHud" type="Sprite2D" parent="HudSubViewport"]
 visible = false
 texture_filter = 1
-position = Vector2(10, 31)
+position = Vector2(10, 17)
 centered = false
 
-[node name="ShutterButton" type="Sprite2D" parent="SubViewport"]
+[node name="SimStatusHud" type="Sprite2D" parent="HudSubViewport"]
+texture_filter = 1
+position = Vector2(200, 8)
+centered = false
+
+[node name="MinimapHud" type="Sprite2D" parent="HudSubViewport"]
+texture_filter = 1
+position = Vector2(268, 22)
+centered = false
+
+[node name="DialogBanner" type="Sprite2D" parent="HudSubViewport"]
+visible = false
+texture_filter = 1
+position = Vector2(160, 152)
+
+[node name="ZoomButton" type="Sprite2D" parent="HudSubViewport"]
+texture_filter = 1
+position = Vector2(256, 152)
+
+[node name="AlbumButton" type="Sprite2D" parent="HudSubViewport"]
+texture_filter = 1
+position = Vector2(28, 152)
+
+[node name="ShutterButton" type="Sprite2D" parent="HudSubViewport"]
 texture_filter = 1
 position = Vector2(294, 144)
 texture = ExtResource("21_shutter_btn")
 hframes = 2
 
-[node name="FlashRect" type="ColorRect" parent="SubViewport"]
+[node name="AlbumOverlay" type="Control" parent="HudSubViewport"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="AlbumBackdrop" type="ColorRect" parent="HudSubViewport/AlbumOverlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.06, 0.06, 0.1, 0.92)
+
+[node name="AlbumContent" type="Node2D" parent="HudSubViewport/AlbumOverlay"]
+
+[node name="FlashRect" type="ColorRect" parent="HudSubViewport"]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -404,7 +606,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 1)
 
-[node name="TransitionRect" type="ColorRect" parent="SubViewport"]
+[node name="TransitionRect" type="ColorRect" parent="HudSubViewport"]
 visible = false
 material = SubResource("ShaderMaterial_transition")
 anchors_preset = 15
@@ -415,11 +617,77 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
+[node name="TitleLayer" type="Control" parent="HudSubViewport"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TitleBackdrop" type="ColorRect" parent="HudSubViewport/TitleLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.06, 0.12, 1)
+
+[node name="TitleLogo" type="Sprite2D" parent="HudSubViewport/TitleLayer"]
+texture_filter = 1
+position = Vector2(160, 52)
+
+[node name="PlayButton" type="Sprite2D" parent="HudSubViewport/TitleLayer"]
+texture_filter = 1
+position = Vector2(160, 80)
+texture = ExtResource("40_btn_play")
+
+[node name="ContinueButton" type="Sprite2D" parent="HudSubViewport/TitleLayer"]
+visible = false
+texture_filter = 1
+position = Vector2(160, 104)
+texture = ExtResource("41_btn_continue")
+
+[node name="NewGameButton" type="Sprite2D" parent="HudSubViewport/TitleLayer"]
+visible = false
+texture_filter = 1
+position = Vector2(160, 128)
+texture = ExtResource("42_btn_newgame")
+
+[node name="ConfirmRow" type="Node2D" parent="HudSubViewport/TitleLayer"]
+visible = false
+
+[node name="ConfirmLabel" type="Sprite2D" parent="HudSubViewport/TitleLayer/ConfirmRow"]
+texture_filter = 1
+position = Vector2(160, 92)
+
+[node name="ConfirmYesButton" type="Sprite2D" parent="HudSubViewport/TitleLayer/ConfirmRow"]
+texture_filter = 1
+position = Vector2(128, 118)
+texture = ExtResource("43_btn_yes")
+
+[node name="ConfirmNoButton" type="Sprite2D" parent="HudSubViewport/TitleLayer/ConfirmRow"]
+texture_filter = 1
+position = Vector2(192, 118)
+texture = ExtResource("44_btn_no")
+
 [node name="DisplayLayer" type="CanvasLayer" parent="."]
 
 [node name="ViewportDisplay" type="TextureRect" parent="DisplayLayer"]
+texture_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="HudDisplay" type="TextureRect" parent="DisplayLayer"]
 texture_filter = 1
-material = SubResource("ShaderMaterial_1")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

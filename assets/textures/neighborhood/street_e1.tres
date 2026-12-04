@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="PanoramaNode" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/panorama_node.gd" id="1_pnode"]
+[ext_resource type="Script" path="res://scripts/node_exit.gd" id="2_nexit"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/street_e1.png" id="3_pano"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/street_e1_depth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/street_e1_emissive.png" id="5_emissive"]
+
+[sub_resource type="Resource" id="NodeExit_0"]
+script = ExtResource("2_nexit")
+target_node_id = "crossroads_main"
+direction_label = "West — Main & Oak"
+exit_type = 3
+trigger_position_local = Vector3(-2.79999995231628, -1.20000004768372, -4.0)
+trigger_radius_m = 0.65
+spawn_position_local = Vector3(1.5, -1.20000004768372, -4.0)
+requires_walk_signal = false
+
+[sub_resource type="Resource" id="NodeExit_1"]
+script = ExtResource("2_nexit")
+target_node_id = "plaza_east"
+direction_label = "East — Harbor Plaza"
+exit_type = 2
+trigger_position_local = Vector3(2.79999995231628, -1.20000004768372, -4.0)
+trigger_radius_m = 0.65
+spawn_position_local = Vector3(-1.5, -1.20000004768372, -4.0)
+requires_walk_signal = false
+
+[resource]
+script = ExtResource("1_pnode")
+node_id = "street_e1"
+display_name = "Main St — East"
+street_name = "Main St"
+environment_type = 0
+is_indoor = false
+panorama_texture = ExtResource("3_pano")
+depth_map = ExtResource("4_depth")
+emissive_mask = ExtResource("5_emissive")
+near_max_depth = 0.32
+mid_max_depth = 0.96
+capture_position_world_m = Vector3(12.0, 0.0, 0.0)
+capture_heading_degrees = 0.0
+gps_lat = 37.7749
+gps_lon = -122.419264
+walkable_bounds_xz = Rect2(-3.20000004768372, -6.80000019073486, 6.40000009536743, 5.59999990463257)
+obstacle_boxes_xz = Array[Rect2]([Rect2(0.80000001192093, -6.80000019073486, 2.0, 0.89999997615814)])
+exits = Array[ExtResource("2_nexit")]([SubResource("NodeExit_0"), SubResource("NodeExit_1")])
+walkable_half_width_m = 3.2

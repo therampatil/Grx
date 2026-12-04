@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PanoramaNode" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/panorama_node.gd" id="1_pnode"]
+[ext_resource type="Script" path="res://scripts/node_exit.gd" id="2_nexit"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/gallery_interior.png" id="3_pano"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/gallery_interior_depth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/gallery_interior_emissive.png" id="5_emissive"]
+
+[sub_resource type="Resource" id="NodeExit_0"]
+script = ExtResource("2_nexit")
+target_node_id = "market_south"
+direction_label = "Exit to Oak Ave"
+exit_type = 4
+trigger_position_local = Vector3(2.40000009536743, -1.20000004768372, -4.0)
+trigger_radius_m = 0.65
+spawn_position_local = Vector3(-1.29999995231628, -1.20000004768372, -4.19999980926514)
+requires_walk_signal = false
+
+[resource]
+script = ExtResource("1_pnode")
+node_id = "gallery_interior"
+display_name = "Oak Bookshop & Gallery"
+street_name = "Oak Gallery"
+environment_type = 4
+is_indoor = true
+panorama_texture = ExtResource("3_pano")
+depth_map = ExtResource("4_depth")
+emissive_mask = ExtResource("5_emissive")
+near_max_depth = 0.32
+mid_max_depth = 0.96
+capture_position_world_m = Vector3(-6.0, 0.0, 12.0)
+capture_heading_degrees = 0.0
+gps_lat = 37.774792
+gps_lon = -122.419468
+walkable_bounds_xz = Rect2(-2.79999995231628, -6.40000009536743, 5.59999990463257, 4.80000019073486)
+obstacle_boxes_xz = Array[Rect2]([Rect2(-2.20000004768372, -5.0, 1.39999997615814, 1.39999997615814)])
+exits = Array[ExtResource("2_nexit")]([SubResource("NodeExit_0")])
+walkable_half_width_m = 3.2

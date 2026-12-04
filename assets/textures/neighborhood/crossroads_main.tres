@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="PanoramaNode" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/panorama_node.gd" id="1_pnode"]
+[ext_resource type="Script" path="res://scripts/node_exit.gd" id="2_nexit"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/crossroads_main.png" id="3_pano"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/crossroads_main_depth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://assets/textures/neighborhood/crossroads_main_emissive.png" id="5_emissive"]
+
+[sub_resource type="Resource" id="NodeExit_0"]
+script = ExtResource("2_nexit")
+target_node_id = "street_w1"
+direction_label = "West — Main St"
+exit_type = 3
+trigger_position_local = Vector3(-2.79999995231628, -1.20000004768372, -4.0)
+trigger_radius_m = 0.65
+spawn_position_local = Vector3(1.5, -1.20000004768372, -4.0)
+requires_walk_signal = true
+
+[sub_resource type="Resource" id="NodeExit_1"]
+script = ExtResource("2_nexit")
+target_node_id = "street_e1"
+direction_label = "East — Main St"
+exit_type = 2
+trigger_position_local = Vector3(2.79999995231628, -1.20000004768372, -4.0)
+trigger_radius_m = 0.65
+spawn_position_local = Vector3(-1.5, -1.20000004768372, -4.0)
+requires_walk_signal = true
+
+[sub_resource type="Resource" id="NodeExit_2"]
+script = ExtResource("2_nexit")
+target_node_id = "oak_north"
+direction_label = "North — Oak Ave"
+exit_type = 0
+trigger_position_local = Vector3(0.0, -1.20000004768372, -6.30000019073486)
+trigger_radius_m = 0.65
+spawn_position_local = Vector3(0.0, -1.20000004768372, -3.0)
+requires_walk_signal = true
+
+[sub_resource type="Resource" id="NodeExit_3"]
+script = ExtResource("2_nexit")
+target_node_id = "market_south"
+direction_label = "South — Oak Ave"
+exit_type = 1
+trigger_position_local = Vector3(0.0, -1.20000004768372, -1.70000004768372)
+trigger_radius_m = 0.65
+spawn_position_local = Vector3(0.0, -1.20000004768372, -5.0)
+requires_walk_signal = true
+
+[resource]
+script = ExtResource("1_pnode")
+node_id = "crossroads_main"
+display_name = "Main St & Oak Ave"
+street_name = "Main & Oak"
+environment_type = 1
+is_indoor = false
+panorama_texture = ExtResource("3_pano")
+depth_map = ExtResource("4_depth")
+emissive_mask = ExtResource("5_emissive")
+near_max_depth = 0.32
+mid_max_depth = 0.96
+capture_position_world_m = Vector3(0.0, 0.0, 0.0)
+capture_heading_degrees = 0.0
+gps_lat = 37.7749
+gps_lon = -122.4194
+walkable_bounds_xz = Rect2(-3.20000004768372, -6.80000019073486, 6.40000009536743, 5.59999990463257)
+obstacle_boxes_xz = Array[Rect2]([])
+exits = Array[ExtResource("2_nexit")]([SubResource("NodeExit_0"), SubResource("NodeExit_1"), SubResource("NodeExit_2"), SubResource("NodeExit_3")])
+walkable_half_width_m = 3.2
